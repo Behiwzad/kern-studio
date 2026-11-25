@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { email, type Language, type StudioCopy } from "./content";
 
 export function Wordmark({ label }: { label: string }) {
   return <a className="wordmark" href="#top" aria-label={label}>
-    <span className="wordmark-icon" aria-hidden="true" />
+    <Image className="wordmark-icon" src="/kern-mark.svg" alt="" width={32} height={32} />
     <span aria-hidden="true">KERN<span>STUDIO</span></span>
   </a>;
 }
@@ -25,12 +26,11 @@ export function Header({ language, text }: { language: Language; text: StudioCop
         <Wordmark label={text.home} />
         <nav className="navigation" id="navigation" data-open={open} aria-label={language === "fa" ? "منوی اصلی" : "Main navigation"}>
           <a href="#services" onClick={() => setOpen(false)}>{text.services}</a>
-          <a href="#work" onClick={() => setOpen(false)}>{text.work}</a>
           <a href="#process" onClick={() => setOpen(false)}>{text.process}</a>
         </nav>
         <div className="header-actions">
           <a className="language" href={language === "en" ? "/fa/" : "/"} hrefLang={language === "en" ? "fa" : "en"} lang={language === "en" ? "fa" : "en"} aria-label={language === "en" ? "فارسی" : "English"}>{language === "en" ? "فارسی" : "EN"}</a>
-          <a className="button button-outline header-contact" href="#contact">{text.contact}</a>
+          <a className="button button-primary header-contact" href="#contact">{text.contact}</a>
           <button type="button" ref={menuButton} className="menu-toggle" aria-controls="navigation" aria-expanded={open} aria-label={open ? text.close : text.open} onClick={() => setOpen(!open)}>
             <span /><span />
           </button>
@@ -40,17 +40,8 @@ export function Header({ language, text }: { language: Language; text: StudioCop
   );
 }
 
-export function Motion({ children, labels }: { children: ReactNode; labels: StudioCopy["hero"] }) {
-  const hero = useRef<HTMLElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
-
+export function ScrollReveals() {
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(motion.matches);
-    update();
-    motion.addEventListener("change", update);
-
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -68,43 +59,12 @@ export function Motion({ children, labels }: { children: ReactNode; labels: Stud
     }
 
     return () => {
-      motion.removeEventListener("change", update);
       observer.disconnect();
       for (const element of elements) element.classList.remove("will-reveal");
     };
   }, []);
 
-  return (
-    <section
-      className="hero"
-      ref={hero}
-      aria-labelledby="hero-title"
-      data-paused={paused}
-      onPointerMove={(event) => {
-        if (paused || reduced || event.pointerType !== "mouse") return;
-        const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-        hero.current?.style.setProperty("--offset-x", `${(event.clientX - left - width / 2) * 0.023}px`);
-        hero.current?.style.setProperty("--offset-y", `${(event.clientY - top - height / 2) * 0.034}px`);
-      }}
-      onPointerLeave={() => {
-        hero.current?.style.removeProperty("--offset-x");
-        hero.current?.style.removeProperty("--offset-y");
-      }}
-    >
-      {children}
-      <div className="hero-utility container">
-        <a href="#services" className="explore-studio"><span aria-hidden="true" />{labels.explore}</a>
-        <button
-          type="button"
-          className="motion-toggle"
-          hidden={reduced}
-          aria-label={paused ? labels.play : labels.pause}
-          title={paused ? labels.play : labels.pause}
-          onClick={() => setPaused(!paused)}
-        ><span className={paused ? "play-symbol" : "pause-symbol"} aria-hidden="true" /></button>
-      </div>
-    </section>
-  );
+  return null;
 }
 
 export function ContactActions({ text }: { text: StudioCopy["contact"] }) {

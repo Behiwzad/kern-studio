@@ -1,0 +1,150 @@
+/* ───────── Shared ───────── */
+.flow .section-heading h2 {
+  font-size: clamp(2.1rem, 4.2vw, 3.7rem);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  font-weight: 760;
+}
+[dir="rtl"] .flow .section-heading h2 { line-height: 1.3; letter-spacing: -.02em; }
+
+/* ───────── Process ───────── */
+.flow { position: relative; border-top: 1px solid #ffffff0d; }
+.flow-steps {
+  --p: 0;
+  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px);
+  margin: clamp(20px, 3vw, 40px) 0 0; padding: 46px 0 0; list-style: none;
+}
+.flow-rail { position: absolute; top: 9px; inset-inline: 0; height: 2px; background: #ffffff12; border-radius: 2px; }
+.flow-rail i {
+  position: absolute; inset: 0; transform: scaleX(var(--p)); transform-origin: left;
+  background: linear-gradient(90deg, #0b6fb8, var(--accent) 80%, #b9ecff);
+  box-shadow: 0 0 18px #26bbffaa;
+}
+[dir="rtl"] .flow-rail i { transform-origin: right; background: linear-gradient(-90deg, #0b6fb8, var(--accent) 80%, #b9ecff); }
+.flow-rail i::after {
+  content: ""; position: absolute; inset-inline-end: -1px; top: 50%; width: 60px; height: 12px; translate: 0 -50%;
+  background: radial-gradient(closest-side, #fff, #26bbff66, transparent);
+}
+.flow-step {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  padding: 26px clamp(18px, 2vw, 26px) clamp(22px, 2.4vw, 30px);
+  border: 1px solid #ffffff10; border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff06, transparent 70%);
+  opacity: .42; transform: translateY(10px);
+  transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1), border-color .6s, background .6s;
+}
+.flow-step.is-lit { opacity: 1; transform: none; border-color: #26bbff38; background: linear-gradient(180deg, #26bbff12, transparent 75%); }
+.flow-node {
+  position: absolute; top: -46px; inset-inline-start: clamp(18px, 2vw, 26px);
+  width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ffffff33; background: var(--page);
+  display: grid; place-items: center; transition: border-color .4s, box-shadow .4s;
+}
+.flow-node i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff33; transition: background .4s; }
+.flow-step.is-lit .flow-node { border-color: var(--accent); box-shadow: 0 0 0 5px #26bbff1f, 0 0 20px #26bbff88; }
+.flow-step.is-lit .flow-node i { background: var(--accent); }
+.flow-phase { font: 700 .72rem / 1 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #6e7a95; }
+.flow-step.is-lit .flow-phase { color: var(--accent); }
+[dir="rtl"] .flow-phase { font-family: var(--body); letter-spacing: 0; font-size: .8rem; }
+.flow-num {
+  position: absolute; top: 14px; inset-inline-end: 18px;
+  font: 800 clamp(2.6rem, 4vw, 3.6rem) / 1 "Archivo Variable", sans-serif; letter-spacing: -.05em;
+  color: transparent; -webkit-text-stroke: 1px #ffffff1c; pointer-events: none;
+  transition: -webkit-text-stroke-color .6s;
+}
+.flow-step.is-lit .flow-num { -webkit-text-stroke-color: #26bbff40; }
+.flow-step h3 { margin: 1.6rem 0 .6rem; max-width: calc(100% - 20px); font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.2; letter-spacing: -.03em; position: relative; }
+.flow-step > p { color: var(--muted); font-size: .9rem; line-height: 1.6; position: relative; flex: 1; }
+.flow-step ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 1.2rem 0 0; padding: 1rem 0 0; list-style: none; border-top: 1px solid #ffffff10; width: 100%; }
+.flow-step ul li { padding: .22rem .55rem; border-radius: 5px; background: #ffffff0a; color: #c3cad8; font-size: .74rem; }
+.flow-step.is-lit ul li { background: #26bbff17; color: #cfeeff; }
+
+/* ───────── Contact ───────── */
+.contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 1.55rem .95rem; }
+.copy-feedback { color: var(--accent); font-size: .85rem; }
+.copy-feedback:empty { display: none; }
+.cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: min(100svh, 920px);
+  display: grid; place-items: center;
+  padding-block: clamp(110px, 13vw, 170px) clamp(190px, 22vw, 280px);
+  text-align: center;
+  border-top: 1px solid #ffffff0d;
+}
+.cta-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cta-sun {
+  position: absolute; left: 50%; bottom: 15%; width: min(1400px, 140vw); aspect-ratio: 3 / 1; translate: -50% 50%;
+  background: radial-gradient(closest-side, #8fdcff 0%, #26bbffcc 8%, #0e5fb055 30%, #062a5522 55%, transparent 72%);
+  filter: blur(6px);
+  animation: sun 7s ease-in-out infinite alternate;
+}
+@keyframes sun { from { opacity: .8; transform: scaleX(.94); } to { opacity: 1; transform: scaleX(1.04); } }
+.cta-sun::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%;
+  background: linear-gradient(90deg, transparent, #d9f4ff 30% 70%, transparent);
+  box-shadow: 0 0 24px 4px #26bbffaa;
+}
+.cta-floor { position: absolute; inset: 85% -50% -60%; perspective: 420px; perspective-origin: 50% 0; }
+.cta-floor i {
+  position: absolute; inset: 0;
+  transform: rotateX(72deg); transform-origin: 50% 0;
+  background-image: linear-gradient(#26bbff 1px, transparent 1px), linear-gradient(90deg, #26bbff 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: .32;
+  mask-image: linear-gradient(transparent, #000 15%, #000 60%, transparent);
+  animation: floor 3.2s linear infinite;
+}
+@keyframes floor { to { background-position: 0 64px, 0 0; } }
+.cta-beams {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(50% 40% at 50% 0%, #0b1d3a99, transparent 70%),
+    linear-gradient(180deg, var(--page) 0%, transparent 30%, transparent 70%, #000 100%);
+}
+.cta-inner { display: flex; flex-direction: column; align-items: center; position: relative; }
+.cta .eyebrow { justify-content: center; }
+.cta h2 {
+  max-width: 15ch; margin-block-start: 1rem;
+  font: 800 clamp(2.8rem, 7.6vw, 7rem) / 1.06 var(--display); letter-spacing: -.055em;
+  padding-block-end: .12em;
+  background: linear-gradient(180deg, #fff 40%, #a9dcff);
+  background-clip: text; color: transparent;
+  text-wrap: balance;
+}
+[dir="rtl"] .cta h2 { line-height: 1.25; letter-spacing: -.02em; font-size: clamp(2.4rem, 6.4vw, 5.8rem); }
+.cta-summary { margin-block-start: 1.4rem; color: #c2c8d6; font-size: clamp(1rem, 1.3vw, 1.15rem); max-width: 46ch; }
+.cta .contact-actions { justify-content: center; margin-block: 2rem 1rem; }
+.cta .contact-actions .button { min-height: 48px; padding-inline: 1.5rem; font-size: .98rem; }
+.cta .contact-actions .button-primary { box-shadow: 0 0 0 1px #8fdcff55, 0 10px 40px -8px #26bbffaa; }
+.cta-email { color: #d6dbe6; font-size: .95rem; text-decoration: underline; text-decoration-color: #26bbff88; text-underline-offset: .3em; }
+.cta-email:hover { color: var(--accent); }
+.cta-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2.4rem 0 0; padding: 0; list-style: none; }
+.cta-meta li {
+  padding: .45rem .9rem; border-radius: 99px; border: 1px solid #ffffff1c;
+  background: #05091299; backdrop-filter: blur(8px); color: #d3dbe9; font-size: .82rem;
+}
+.cta-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-block-start: 1.1rem; color: #8a94a8; font-size: .85rem; }
+.cta-foot a { color: #cfd6e4; }
+.cta-foot a:hover { color: var(--accent); }
+
+/* ───────── Footer ───────── */
+.site-footer { position: relative; overflow: hidden; background: #000; }
+.footer-giant {
+  font: 900 clamp(8rem, 31vw, 30rem) / .78 "Archivo Variable", sans-serif;
+  letter-spacing: -.07em; text-align: center;
+  margin-block: clamp(10px, 2vw, 30px) calc(clamp(8rem, 31vw, 30rem) * -.2);
+  background: linear-gradient(180deg, #26bbff40, #26bbff08 70%);
+  background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px #26bbff30;
+  user-select: none; pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .flow-steps { grid-template-columns: 1fr; padding: 0; padding-inline-start: 40px; gap: 14px; }
+  .flow-rail { top: 0; bottom: 0; inset-inline: 9px auto; width: 2px; height: auto; }
+  .flow-rail i, [dir="rtl"] .flow-rail i { transform: scaleY(var(--p)); transform-origin: top; background: linear-gradient(180deg, #0b6fb8, var(--accent) 80%, #b9ecff); }
+  .flow-rail i::after { display: none; }
+  .flow-node { top: 26px; inset-inline-start: -41px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-step { opacity: 1; transform: none; }
+}
