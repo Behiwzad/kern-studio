@@ -562,7 +562,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .bento-card, .bento-card.is-wide, .bento-card.is-narrow, .bento-card.is-half, .bento-card.is-third, .bento-card.is-third:last-of-type { grid-column: span 12; min-height: 420px; }
   .work-grid, .faq-grid, .footer-main { grid-template-columns: 1fr; }
   .split-heading { flex-direction: column; align-items: start; gap: 18px; }
-  .faq-aside { position: static; }
+  .faq-aside { position: relative; top: auto; }
   .hero-stage { height: 360px; }
   .hero-card { width: 46vw; }
   .hero-card.c1 { left: -8%; top: 30%; }
@@ -573,9 +573,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .container { width: calc(100% - 28px); }
   .hero { padding: 8px 8px 0; }
   .hero-frame { border-radius: 24px; padding-top: 110px; }
-  .hero-badge { font-size: .74rem; white-space: nowrap; }
+  .hero-badge, [dir="rtl"] .hero-badge {
+    max-width: 100%; justify-content: center; padding: 6px 14px;
+    font-size: .74rem; text-align: center;
+  }
   .hero-badge b { display: none; }
-  [dir] .hero-badge { padding: 6px 14px; }
+  .cta { padding-inline: 14px; }
   .will-reveal.is-visible { transition-delay: 0s; }
   .hero-actions .button { min-width: 200px; }
   .numbers-grid { grid-template-columns: 1fr; }
@@ -678,7 +681,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   opacity: 0; transition: opacity .5s var(--ease);
 }
 .spot:hover::after { opacity: 1; }
-.work-card, .process-step, .faq-aside { position: relative; }
+.work-card, .process-step { position: relative; }
 .stat.spot::after { background: radial-gradient(360px circle at var(--mx) var(--my), rgb(120 150 255 / .16), transparent 60%); }
 /* glowing border that follows the cursor */
 .bento-card.spot { background-clip: padding-box; }
