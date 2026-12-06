@@ -1,5 +1,6 @@
 "use client";
 
+import { sitePath } from "./site-path";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { chapterStarts, chapters, reelDuration } from "../showreel/timeline";
 import type { Language } from "./content";
@@ -41,7 +42,6 @@ function Showreel({ language }: { language: Language }) {
   const text = media[language];
   const video = useRef<HTMLVideoElement>(null);
   const progress = useRef<HTMLDivElement>(null);
-  const requestedTime = useRef<number | null>(null);
   const preference = useRef<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
   const [chapter, setChapter] = useState(0);
@@ -50,27 +50,27 @@ function Showreel({ language }: { language: Language }) {
     const element = video.current;
     if (!element) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let onscreen = false;
+    const previews = Array.from(document.querySelectorAll<HTMLVideoElement>("#services .video-poster video"))
+      .filter((preview) => !preview.paused);
+    previews.forEach((preview) => preview.pause());
 
     const sync = () => {
-      if (onscreen && !document.hidden && (preference.current ?? !reduced.matches)) {
+      if (!document.hidden && (preference.current ?? !reduced.matches)) {
         void element.play().catch(() => {});
       } else {
         element.pause();
       }
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
-      onscreen = entry.isIntersecting;
-      sync();
-    }, { threshold: .2 });
-    observer.observe(element);
+    sync();
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
-      observer.disconnect();
       reduced.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      if (!reduced.matches) {
+        previews.forEach((preview) => { void preview.play().catch(() => {}); });
+      }
     };
   }, []);
 
@@ -86,12 +86,7 @@ function Showreel({ language }: { language: Language }) {
     if (!element) return;
     const time = chapterStarts[index] + .12;
     setChapter(index);
-    if (element.readyState) {
-      element.currentTime = time;
-    } else {
-      requestedTime.current = time;
-      element.load();
-    }
+    element.currentTime = time;
   }
 
   function togglePlayback() {
@@ -112,24 +107,18 @@ function Showreel({ language }: { language: Language }) {
       <div className="reel-stage">
         <video
           ref={video}
-          poster="/media/kern-showreel-poster.webp"
+          poster={sitePath("/media/kern-showreel-poster.webp")}
           muted
           loop
           playsInline
           preload="metadata"
           aria-label={text.reel}
-          onLoadedMetadata={(event) => {
-            if (requestedTime.current !== null) {
-              event.currentTarget.currentTime = requestedTime.current;
-              requestedTime.current = null;
-            }
-          }}
           onTimeUpdate={(event) => updateTime(event.currentTarget)}
           onSeeked={(event) => updateTime(event.currentTarget)}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
         >
-          <source src="/media/kern-showreel.mp4" type="video/mp4" />
+          <source src={sitePath("/media/kern-showreel.mp4")} type="video/mp4" />
         </video>
         <button type="button" className="motion-toggle reel-toggle" aria-label={playing ? text.pause : text.play} title={playing ? text.pause : text.play} onClick={togglePlayback}>
           <span className={playing ? "pause-symbol" : "play-symbol"} aria-hidden="true" />
@@ -173,7 +162,7 @@ export function ShowreelButton({ language }: { language: Language }) {
     <dialog ref={dialog} className="brief-dialog showreel-dialog" aria-labelledby="showreel-title" onClose={() => setOpen(false)}>
       <div className="dialog-heading">
         <h3 id="showreel-title">{media[language].reel}</h3>
-        <button type="button" className="close-dialog" aria-label={close} onClick={() => dialog.current?.close()}>×</button>
+        <button type="button" className="icon-button close-dialog" aria-label={close} onClick={() => dialog.current?.close()}>×</button>
       </div>
       {open && <Showreel language={language} />}
     </dialog>

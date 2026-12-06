@@ -1,11 +1,9 @@
 import type { Language } from "./content";
 import type { ServiceId } from "./service-gallery-content";
-import { SHAPES } from "./core-shapes";
 
 /** Order of the scroll tour. */
 export const tour = ["property", "corporate", "mobile", "agents", "automation", "systems", "gis", "spatial", "identity"] as const satisfies readonly ServiceId[];
 
-export const shapeIndex = (id: ServiceId) => SHAPES.indexOf(id);
 
 export const tints: Record<ServiceId, string> = {
   corporate: "#79deff", mobile: "#b6acff", agents: "#b1a7ff", automation: "#8bddff", systems: "#83dcdf",
