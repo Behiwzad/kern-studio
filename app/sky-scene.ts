@@ -80,7 +80,7 @@ void main() {
 `;
 
 export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, depth: false, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -99,7 +99,8 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
     uScroll: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, depthTest: false });
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+  const geometry = new THREE.PlaneGeometry(2, 2);
+  scene.add(new THREE.Mesh(geometry, material));
 
   const textures = new Map<Theme, Promise<THREE.Texture>>();
   const load = (which: Theme) => {
@@ -123,7 +124,7 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
   async function applyTheme() {
     const which: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     const texture = await load(which);
-    if (disposed) return;
+    if (disposed || which !== (document.documentElement.dataset.theme === "dark" ? "dark" : "light")) return;
     const pano = PANO[which];
     uniforms.uTex.value = texture;
     uniforms.uYaw.value = pano.yaw;
@@ -159,12 +160,15 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
     const w = host.clientWidth, h = host.clientHeight;
     renderer.setSize(w, h, false);
     uniforms.uRes.value.set(w, h);
+    scrollDirty = true;
     if (uniforms.uTex.value) renderer.render(scene, camera);
   }
 
-  let raf = 0, visible = false, last = performance.now();
+  let raf = 0, visible = false, last = performance.now(), scrollDirty = true;
+  const onScroll = () => { scrollDirty = true; };
   function tick(now: number) {
-    raf = visible ? requestAnimationFrame(tick) : 0;
+    if (!visible) { raf = 0; return; }
+    raf = requestAnimationFrame(tick);
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     if (!reduced.matches) uniforms.uTime.value += dt;
@@ -176,8 +180,11 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
     look.x += ((target.x - .5) - look.x) * k * .6;
     look.y += ((target.y - .5) - look.y) * k * .6;
     uniforms.uLook.value.set(look.x, look.y);
-    const r = host.getBoundingClientRect();
-    uniforms.uScroll.value = Math.min(1, Math.max(0, -r.top / r.height));
+    if (scrollDirty) {
+      const r = host.getBoundingClientRect();
+      uniforms.uScroll.value = r.height ? Math.min(1, Math.max(0, -r.top / r.height)) : 0;
+      scrollDirty = false;
+    }
     if (uniforms.uTex.value) renderer.render(scene, camera);
   }
 
@@ -188,6 +195,7 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
     if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   });
   seen.observe(host);
+  window.addEventListener("scroll", onScroll, { passive: true });
   const themeWatch = new MutationObserver(() => void applyTheme());
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   resize();
@@ -199,11 +207,13 @@ export function mountSky(canvas: HTMLCanvasElement, host: HTMLElement) {
     sizer.disconnect();
     seen.disconnect();
     themeWatch.disconnect();
+    window.removeEventListener("scroll", onScroll);
     host.removeEventListener("pointermove", onMove);
     host.removeEventListener("pointerleave", onLeave);
     host.removeEventListener("pointerdown", onDown);
     void Promise.all(textures.values()).then(list => list.forEach(t => t.dispose()));
     material.dispose();
+    geometry.dispose();
     renderer.dispose();
   };
 }

@@ -12,8 +12,25 @@ export function ScrollFX() {
     let last = window.scrollY, vel = 0, raf = 0, prevT = performance.now();
     const hero = document.querySelector<HTMLElement>(".hero-frame");
     const still = reduced();
+    let max = 0, heroHeight = 0, needsMeasure = true;
+    const values = new Map<string, string>();
+    function update(name: string, value: string) {
+      if (values.get(name) === value) return;
+      values.set(name, value);
+      root.style.setProperty(name, value);
+    }
+    function schedule() {
+      if (!raf) {
+        prevT = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+    function resize() {
+      needsMeasure = true;
+      schedule();
+    }
     function tick(now: number) {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       const dt = Math.max(1, now - prevT);
       prevT = now;
       const y = window.scrollY;
@@ -21,14 +38,29 @@ export function ScrollFX() {
       last = y;
       vel += (Math.max(-1, Math.min(1, raw / 4)) - vel) * .12;
       if (Math.abs(vel) < .002) vel = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      root.style.setProperty("--sp", (max > 0 ? y / max : 0).toFixed(4));
-      root.style.setProperty("--sv", still ? "0" : vel.toFixed(3));
-      root.style.setProperty("--sva", still ? "0" : Math.abs(vel).toFixed(3));
-      if (hero) root.style.setProperty("--hp", Math.min(1, Math.max(0, y / (hero.offsetHeight * .85))).toFixed(4));
+      if (needsMeasure) {
+        max = root.scrollHeight - window.innerHeight;
+        heroHeight = hero?.offsetHeight ?? 0;
+        needsMeasure = false;
+      }
+      update("--sp", (max > 0 ? y / max : 0).toFixed(4));
+      update("--sv", still ? "0" : vel.toFixed(3));
+      update("--sva", still ? "0" : Math.abs(vel).toFixed(3));
+      if (heroHeight) update("--hp", Math.min(1, Math.max(0, y / (heroHeight * .85))).toFixed(4));
+      if (!still && vel) raf = requestAnimationFrame(tick);
     }
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const observer = new ResizeObserver(resize);
+    observer.observe(document.body);
+    if (hero) observer.observe(hero);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", resize);
+    schedule();
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", resize);
+    };
   }, []);
   return <div className="scroll-progress" aria-hidden="true" />;
 }

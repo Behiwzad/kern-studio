@@ -1,14 +1,12 @@
 import { sitePath } from "./site-path";
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /** Poly Haven HDRIs (CC0): kloofendal_48d_partly_cloudy_puresky (day) and qwantani_moonrise_puresky (night). */
 const HDRI = { light: sitePath("/hdri/day_1k.hdr"), dark: sitePath("/hdri/night_1k.hdr") } as const;
 type Theme = keyof typeof HDRI;
 
 const theme = (): Theme => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const hdrCache = new Map<Theme, Promise<THREE.DataTexture>>();
 function loadHdr(which: Theme) {
@@ -40,6 +38,7 @@ function run(canvas: HTMLCanvasElement, build: (stage: Omit<Stage, "frame" | "on
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, .1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const { frame, onTheme } = build({ renderer, scene, camera });
 
   let disposed = false;
@@ -47,12 +46,13 @@ function run(canvas: HTMLCanvasElement, build: (stage: Omit<Stage, "frame" | "on
   async function applyTheme() {
     const which = theme();
     const hdr = await loadHdr(which);
-    if (disposed) return;
+    if (disposed || which !== theme()) return;
     envTarget?.dispose();
     envTarget = pmrem.fromEquirectangular(hdr);
     scene.environment = envTarget.texture;
     onTheme(which);
-    render(true);
+    renderer.render(scene, camera);
+    canvas.classList.add("is-ready");
   }
 
   function resize() {
@@ -61,18 +61,17 @@ function run(canvas: HTMLCanvasElement, build: (stage: Omit<Stage, "frame" | "on
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    render(true);
+    if (envTarget) renderer.render(scene, camera);
   }
 
   let raf = 0, visible = false, last = performance.now(), t = 0;
-  function render(force = false) {
-    if (force && !visible) renderer.render(scene, camera);
-  }
   function tick(now: number) {
-    raf = visible ? requestAnimationFrame(tick) : 0;
+    if (!visible) { raf = 0; return; }
+    raf = requestAnimationFrame(tick);
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    if (!reducedMotion()) t += dt;
+    if (!envTarget) return;
+    if (!reduced.matches) t += dt;
     frame(t, dt);
     renderer.render(scene, camera);
   }
@@ -88,7 +87,7 @@ function run(canvas: HTMLCanvasElement, build: (stage: Omit<Stage, "frame" | "on
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   resize();
-  void applyTheme().then(() => canvas.classList.add("is-ready"));
+  void applyTheme();
 
   return () => {
     disposed = true;
@@ -130,7 +129,7 @@ export function mountHeroMark(canvas: HTMLCanvasElement, pointer: { x: number; y
     diagonal.add(new THREE.LineCurve3(previous, P(144, 162)));
 
     const mark = new THREE.Group();
-    mark.add(new THREE.Mesh(new THREE.TubeGeometry(stem, 64, R, 48), chrome));
+    mark.add(new THREE.Mesh(new THREE.TubeGeometry(stem, 1, R, 48), chrome));
     mark.add(new THREE.Mesh(new THREE.TubeGeometry(diagonal, 160, R, 48), chrome));
     const cap = new THREE.SphereGeometry(R, 48, 32);
     for (const [x, y] of [[56, 38], [56, 162], [144, 162]]) {
@@ -176,7 +175,7 @@ export function mountModel(canvas: HTMLCanvasElement, url: string) {
     const turntable = new THREE.Group();
     scene.add(turntable);
 
-    new GLTFLoader().load(url, gltf => {
+    void import("three/addons/loaders/GLTFLoader.js").then(({ GLTFLoader }) => new GLTFLoader().loadAsync(url)).then(gltf => {
       const model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
@@ -185,7 +184,7 @@ export function mountModel(canvas: HTMLCanvasElement, url: string) {
       model.position.sub(box.getCenter(new THREE.Vector3()));
       turntable.add(model);
       canvas.classList.add("has-model");
-    });
+    }).catch(() => {});
 
     let drag = false, lastX = 0, spin = 0, velocity = 0;
     canvas.addEventListener("pointerdown", event => { drag = true; lastX = event.clientX; canvas.setPointerCapture(event.pointerId); });
