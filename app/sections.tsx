@@ -4,7 +4,7 @@ import { copy, email, type Language } from "./content";
 import { getService } from "./service-gallery-content";
 import { getExtra } from "./journey-content";
 import { bento, featured, posters, site, stack } from "./site-content";
-import { Arrow, ContactActions, HeroMark, HeroSky, ModelCanvas, Placeholder, VideoPoster, Wordmark } from "./interactive";
+import { Arrow, ContactActions, Mark, HeroMark, HeroSky, ModelCanvas, Placeholder, VideoPoster, Wordmark } from "./interactive";
 import { CountUp } from "./fx";
 import { ShowreelButton } from "./showreel";
 
@@ -104,6 +104,13 @@ function BentoVisual({ language, id, visual }: { language: Language; id: (typeof
         <div className="bars" aria-hidden="true">{[38, 56, 44, 70, 62, 84, 76, 92, 68, 88, 96, 80].map((h, i) => <i key={i} style={{ "--h": `${h}%`, "--d": `${i * 60}ms` } as CSSProperties} />)}</div>
       </div>;
     default:
+      if (id === "identity") return <div className="v-photo v-brand" aria-hidden="true">
+        <div className="vb-logo"><Mark /><b>KERN</b><small>Studio identity</small></div>
+        <div className="vb-swatches"><i /><i /><i /><i /></div>
+        <div className="vb-page"><span>KERN STUDIO</span><Mark /><small>Design &amp; software engineering</small></div>
+        <div className="vb-card"><b>KERN</b><small>Studio identity · Print concept</small></div>
+        <span className="vb-shine" />
+      </div>;
       return <div className="v-photo"><VideoPoster src={poster!} autoPlay /></div>;
   }
 }
@@ -176,9 +183,14 @@ export function Numbers({ language }: Props) {
         <p>{s.body}</p>
         <Placeholder src="/media/studio/studio-team.webp" alt={s.photo} label={`${site[language].placeholder} · ${s.photo}`} id="public/media/studio/studio-team.webp" className="numbers-photo" />
       </div>
-      {s.items.map(([value, label], i) => <div key={label} className="stat spot" data-reveal="" style={{ "--i": i } as CSSProperties}>
-        <CountUp value={value} />
-        <span>{label}</span>
+      <div className="stat stat-featured spot" data-reveal="">
+        <p className="stat-tag">{s.featured.tag}</p>
+        <div><h3>{s.featured.title}</h3><p>{s.featured.body}</p></div>
+        <ol className="stat-steps">{s.featured.steps.map((step, i) => <li key={step} style={{ "--si": i } as CSSProperties}><span>{new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en").format(i + 1)}</span>{step}</li>)}</ol>
+      </div>
+      {s.items.map(([title, body], i) => <div key={title} className="stat spot" data-reveal="" style={{ "--i": i + 1 } as CSSProperties}>
+        <span className="stat-index" aria-hidden="true">{digits(language, i + 1)}</span>
+        <div><h3>{title}</h3><p>{body}</p></div>
       </div>)}
     </div>
   </section>;

@@ -134,5 +134,5 @@ export function CountUp({ value }: { value: string }) {
     io.observe(node);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [value]);
-  return <strong ref={el} className="count" dir="ltr">{text}</strong>;
+  return <strong ref={el} className="count" dir={/[۰-۹]/.test(value) ? "rtl" : "ltr"}>{text}</strong>;
 }
